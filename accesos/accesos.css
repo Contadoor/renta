@@ -1,0 +1,44 @@
+/* Contadoor · «Tus accesos» (ONB-ACCESOS-1). Reusa tokens y componentes de ../assets/css/app.css. Sin estilos en línea (CSP). */
+.ax{padding:48px 20px 80px;max-width:820px}
+.ax-sec h1{font-size:clamp(28px,4.4vw,40px);font-weight:900;margin:12px 0 12px}
+.ax-sec .lead{margin-bottom:24px}
+.ax-card{margin-bottom:16px}
+.ax-card h3{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:17px;font-weight:800}
+.ax-card h3 > .ic,.ax-lista .ic{color:var(--acento)}
+.ax-lista{list-style:none;display:grid;gap:10px;margin-bottom:16px}
+.ax-lista li{display:flex;gap:10px;align-items:flex-start;color:var(--tinta2)}
+.ax-nota{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tinta2);margin:12px 0 18px}
+.ax-nota .ic{color:var(--verde);margin-top:2px}
+.ax-cod{max-width:260px;margin:18px 0 12px}
+.ax-cod input{font:800 24px var(--titulo);letter-spacing:.3em;text-align:center}
+.ax-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ax-btns .btn{min-height:46px;padding:0 20px;font-size:15px}
+.ayuda-s{font-size:13px;color:var(--tenue);margin-top:10px}
+.ax-progreso{display:flex;gap:12px;align-items:center;margin:16px 0;padding:16px 20px;color:var(--tinta2);transition:transform .2s var(--ease-out)}
+.ax-progreso .ic{color:var(--ambar)}
+.ax-progreso.listo{border-color:rgba(95,207,156,.55)}
+.ax-progreso.listo .ic{color:var(--verde)}
+.ax-progreso.pulso{transform:scale(1.01)}
+.ax-items{display:grid;gap:12px}
+.ax-item{border:1px solid var(--borde);border-radius:var(--r-s);padding:14px 16px;background:rgba(18,8,15,.55)}
+.ax-item-cab{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.ax-form{margin-top:14px}
+.ax-form[hidden]{display:none}
+.ax-est{font:700 12px var(--texto);letter-spacing:.04em;padding:4px 10px;border-radius:999px;border:1px solid var(--borde);white-space:nowrap}
+.ax-est.ok{color:var(--verde);border-color:rgba(95,207,156,.45)}
+.ax-est.tel{color:var(--ambar);border-color:rgba(242,182,97,.45)}
+.ax-est.na{color:var(--tenue)}
+.ax-est.pend{color:var(--acento);border-color:var(--borde-2)}
+.ax-pregunta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 12px;font-weight:600}
+.ax-pregunta[hidden]{display:none}
+.ax-sn{display:inline-flex;border:1px solid var(--borde);border-radius:999px;overflow:hidden}
+.ax-sn button{background:transparent;color:var(--tinta2);border:0;padding:8px 18px;font:700 14px var(--texto);cursor:pointer;transition:background .15s,color .15s}
+.ax-sn button[aria-pressed=true]{background:var(--grad);color:#fff}
+.ax-mas summary{cursor:pointer;color:var(--acento);font-weight:600;display:flex;align-items:center;gap:10px;list-style:none}
+.ax-mas summary::-webkit-details-marker{display:none}
+.ax-mas[open] summary{margin-bottom:14px}
+.ax-mas .btn{margin-top:12px;min-height:44px}
+.link{background:none;border:0;color:var(--acento);font:600 14px var(--texto);cursor:pointer;margin-top:10px;padding:0}
+.btn.cargando{opacity:.6;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.ax-sn button:hover{color:var(--tinta)}}
+@media (prefers-reduced-motion:reduce){.ax-progreso{transition:none}}

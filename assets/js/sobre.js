@@ -6,7 +6,8 @@
    Esquema ECIES (WebCrypto estándar, sin librerías): ECDH P-256 efímero → HKDF-SHA256 → AES-256-GCM.
      · kid  = primeros 16 hex de SHA-256(SPKI DER de la llave pública).
      · sal  = epk (65 bytes, punto sin comprimir) ‖ kid (ASCII);  info = "contadoor/prep-renta/sobre-v1".
-     · AAD  = "PRT|v1|<periodo>|<rut empresa>|<titular>|<rut titular>|<kid>"  → amarra el sobre a SU empresa y SU titular:
+     · AAD  = "PRT|v1|<periodo>|<rut empresa>|<titular>|<rut titular>|<kid>"  → amarra el sobre a SU empresa y SU titular
+              (enlace «Tus accesos», ONB-ACCESOS-1: "ONB|v1|<rut empresa>|<acceso>|<rut titular>|<kid>"):
               un sobre movido a otra fila/empresa/titular NO abre (sustitución detectada al promover).
      · texto plano con relleno fijo: 2 bytes de largo (big endian) + UTF-8 + ceros hasta 256 bytes → ct SIEMPRE 272 bytes
        (no revela el largo de la clave).
@@ -27,6 +28,14 @@
   function unir(a, b) { var u = new Uint8Array(a.length + b.length); u.set(a, 0); u.set(b, a.length); return u; }
   function claveOk(c) { return typeof c === 'string' && c.length >= 4 && c.length <= 64 && !/[\u0000-\u001f\u007f]/.test(c); }
   function aad(ctx, kid) {
+    // ONB-ACCESOS-1 (07-12): contexto propio del enlace «Tus accesos» → un sobre de Renta NUNCA abre como acceso de onboarding ni al revés.
+    //   AAD = "ONB|v1|<rut empresa>|<acceso>|<rut titular>|<kid>", acceso ∈ sii_empresa · sii_socio · previred · licencias · caja.
+    if (ctx && ctx.contexto === 'onb') {
+      var q = [ctx.rut_empresa, ctx.acceso, ctx.titular_rut];
+      if (!/^\d{7,8}-[0-9K]$/.test(q[0]) || ['sii_empresa', 'sii_socio', 'previred', 'licencias', 'caja'].indexOf(q[1]) < 0
+          || !/^\d{7,8}-[0-9K]$/.test(q[2]) || !/^[0-9a-f]{16}$/.test(kid)) throw new Error('CONTEXTO_INVALIDO');
+      return te.encode('ONB|v1|' + q.join('|') + '|' + kid);
+    }
     var p = [ctx && ctx.periodo, ctx && ctx.rut_empresa, ctx && ctx.titular, ctx && ctx.titular_rut];
     if (!/^AT\d{4}$/.test(p[0]) || !/^\d{7,8}-[0-9K]$/.test(p[1]) || (p[2] !== 'empresa' && p[2] !== 'socio') || !/^\d{7,8}-[0-9K]$/.test(p[3])
         || !/^[0-9a-f]{16}$/.test(kid)) throw new Error('CONTEXTO_INVALIDO');
