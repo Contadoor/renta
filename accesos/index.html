@@ -70,7 +70,7 @@
         <li><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Si tienes trabajadores: Previred, Portal de Licencias Médicas y caja de compensación</li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>El correo donde quieres recibir nuestros avisos</li>
       </ul>
-      <p class="ax-nota"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Para entrar te enviamos un código de 6 dígitos al correo que tenemos registrado. Tus claves se cifran en tu propio navegador antes de salir: nadie las ve en el camino.</span></p>
+      <p class="ax-nota"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Para entrar te enviamos un código de 6 dígitos al correo al que te llegó este enlace. Tus claves se cifran en tu propio navegador antes de salir: nadie las ve en el camino.</span></p>
       <button type="button" class="btn btn-prim" id="btn-pedir">Enviarme el código <svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
       <div id="caja-cod" hidden>
         <div class="campo ax-cod"><label for="cod">Código de 6 dígitos</label><input type="text" id="cod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div>
@@ -86,6 +86,20 @@
   <section id="v-form" class="ax-sec" hidden>
     <p class="saludo"><span class="ini" aria-hidden="true"><svg class="ic"><use href="#i-wave"/></svg></span><span>Hola, <b id="emp"></b></span><button type="button" class="btn-salir" id="btn-salir">Salir</button></p>
     <div class="ax-progreso card" id="progreso" aria-live="polite"></div>
+
+    <!-- ONB-3: cliente nuevo (desde Onboarding) — primero los datos de la empresa -->
+    <div class="card ax-card" id="c-empresa" hidden>
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg>Datos de la empresa</h3>
+      <p class="ax-sub" id="t-empresa">Parte por aquí: con el RUT de la empresa podemos recibir tus claves.</p>
+      <div class="grid c2">
+        <div class="campo"><label for="e-rut">RUT de la empresa</label><input type="text" id="e-rut" maxlength="14" inputmode="text" autocomplete="off" placeholder="76.123.456-7"><span class="ayuda" id="a-rut">Tal como aparece en el SII.</span></div>
+        <div class="campo"><label for="e-razon">Razón social</label><input type="text" id="e-razon" maxlength="150" autocomplete="organization" placeholder="Mi Empresa SpA"></div>
+      </div>
+      <div class="ax-btns"><button type="button" class="btn btn-prim" id="btn-empresa">Guardar datos de la empresa <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+      <p class="err" id="e-empresa" role="alert"></p>
+    </div>
+    <div class="ax-bloqueo card" id="c-bloqueo" hidden><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Las claves se habilitan apenas guardes el RUT de la empresa.</span></div>
+    <div id="c-resto">
 
     <div class="card ax-card">
       <h3><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Correo para nuestros avisos</h3>
@@ -121,6 +135,7 @@
       </div>
     </details>
 
+    </div><!-- /c-resto -->
     <div class="ax-btns"><button type="button" class="btn btn-prim" id="btn-guardar">Guardar <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></button></div>
     <p class="err" id="e-form" role="alert"></p>
     <p class="ax-nota"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>Contadoor nunca te pedirá claves por correo ni WhatsApp, ni claves del banco o de tarjetas. ¿Dudas? Escríbenos en tu grupo de WhatsApp.</span></p>

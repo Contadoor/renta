@@ -40,5 +40,11 @@
 .ax-mas .btn{margin-top:12px;min-height:44px}
 .link{background:none;border:0;color:var(--acento);font:600 14px var(--texto);cursor:pointer;margin-top:10px;padding:0}
 .btn.cargando{opacity:.6;pointer-events:none}
+.ax-sub{color:var(--tinta2);font-size:14px;margin:-6px 0 14px}
+.ax-bloqueo{display:flex;gap:12px;align-items:center;margin:0 0 16px;padding:16px 20px;color:var(--tinta2)}
+.ax-bloqueo .ic{color:var(--ambar)}
+.ax-bloqueo[hidden],#c-resto[hidden],#c-empresa[hidden]{display:none}
+#c-resto.apagado{opacity:.45;pointer-events:none}
+input[readonly]{opacity:.75;cursor:not-allowed}
 @media (hover:hover) and (pointer:fine){.ax-sn button:hover{color:var(--tinta)}}
 @media (prefers-reduced-motion:reduce){.ax-progreso{transition:none}}

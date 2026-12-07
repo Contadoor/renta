@@ -3,6 +3,7 @@
    · El enlace trae un token en el FRAGMENTO (#t=…): nunca viaja a un servidor web ni queda en registros; solo se manda a la API.
    · Entrar = código de 6 dígitos al correo de la ficha. Sesión solo en memoria (nada en localStorage/cookies).
    · Cada clave se SELLA aquí con la llave PÚBLICA de recepción (sobre.js, contexto «ONB»): la API y la base no pueden abrirla.
+   · ONB-3 (08-12): si el enlace viene de Onboarding (cliente sin ficha), primero pide RUT y razón social; las claves se habilitan con el RUT.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -78,12 +79,38 @@
         ver('#v-error'); $('#t-error').textContent = 'Esta página está desactualizada o tu navegador no permite cifrar. Recarga la página; si sigue, escríbenos en tu grupo de WhatsApp.'; return;
       }
       PRE = d; DATOS = (d.resumen && d.resumen.datos) || {};
-      $('#emp').textContent = d.empresa.razon_social;
+      $('#emp').textContent = d.empresa.razon_social || 'te damos la bienvenida';
+      empresa();
       if (!$('#d-correo').dataset.tocado) {
         $('#d-correo').value = DATOS.correo_notificaciones || ''; $('#d-cnombre').value = DATOS.contacto_nombre || ''; $('#d-ctel').value = DATOS.contacto_telefono || '';
         $('#d-anom').value = DATOS.contador_nombre || ''; $('#d-acor').value = DATOS.contador_correo || ''; $('#d-atel').value = DATOS.contador_telefono || '';
       }
       pintar(); ver('#v-form');
+    });
+  }
+  /* ONB-3 · cliente nuevo desde Onboarding: RUT y razón social de la empresa. Sin RUT no se pueden sellar claves (el sobre lo lleva). */
+  function empresa() {
+    var e = PRE.empresa, caso = e.modo === 'caso', sinRut = caso && !e.rut;
+    $('#c-empresa').hidden = !caso; $('#c-bloqueo').hidden = !sinRut;
+    $('#c-resto').classList.toggle('apagado', sinRut); $('#c-resto').setAttribute('aria-hidden', String(sinRut));
+    if (!caso) return;
+    if (!$('#e-rut').dataset.tocado) $('#e-rut').value = e.rut ? rutF(e.rut) : '';
+    if (!$('#e-razon').dataset.tocado) $('#e-razon').value = e.razon_social || '';
+    $('#e-rut').readOnly = !e.rut_editable;
+    $('#a-rut').textContent = e.rut_editable ? 'Tal como aparece en el SII.' : 'Ya recibimos claves con este RUT. Si está mal, escríbenos en tu grupo de WhatsApp.';
+    $('#t-empresa').textContent = e.rut && e.razon_social ? 'Estos son los datos con los que crearemos tu ficha.' : 'Parte por aquí: con el RUT de la empresa podemos recibir tus claves.';
+  }
+  function guardarEmpresa() {
+    var e = PRE.empresa, r = rutNormal($('#e-rut').value), n = $('#e-razon').value.trim(), dat = {};
+    if (e.rut_editable) { if (!r) return err('#e-empresa', 'Revisa el RUT de la empresa.'); if (r !== e.rut) dat.empresa_rut = r; }
+    if (n.length < 2) return err('#e-empresa', 'Escribe la razón social.');
+    if (n !== (e.razon_social || '')) dat.empresa_razon_social = n;
+    err('#e-empresa'); if (!Object.keys(dat).length) return;
+    var b = $('#btn-empresa'); ocupado(b, true);
+    api('guardar', { sesion: sesion, items: [], datos: dat }).then(function (d) {
+      ocupado(b, false);
+      if (!d.ok) return err('#e-empresa', d.campo === 'empresa_rut' ? 'Revisa el RUT de la empresa.' : d.campo === 'empresa_razon_social' ? 'Revisa la razón social.' : txt(d.error));
+      delete $('#e-rut').dataset.tocado; delete $('#e-razon').dataset.tocado; cargar();
     });
   }
   function sn(campo, v) {
@@ -191,6 +218,8 @@
     $('#cod').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') validar(); });
     $('#btn-salir').addEventListener('click', function () { salir(false); });
     $('#btn-guardar').addEventListener('click', function () { guardar(false); });
+    $('#btn-empresa').addEventListener('click', guardarEmpresa);
+    ['#e-rut', '#e-razon'].forEach(function (s) { $(s).addEventListener('input', function () { this.dataset.tocado = '1'; }); });
     $('#d-correo').addEventListener('input', function () { this.dataset.tocado = '1'; });
     document.querySelectorAll('.ax-sn button').forEach(function (b) {
       b.addEventListener('click', function () {
