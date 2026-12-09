@@ -87,6 +87,21 @@
     <p class="saludo"><span class="ini" aria-hidden="true"><svg class="ic"><use href="#i-wave"/></svg></span><span>Hola, <b id="emp"></b></span><button type="button" class="btn-salir" id="btn-salir">Salir</button></p>
     <div class="ax-progreso card" id="progreso" aria-live="polite"></div>
 
+    <!-- ONB-5: varias empresas de la misma persona en el mismo enlace -->
+    <div class="card ax-card" id="c-empresas">
+      <h3><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg>Tus empresas</h3>
+      <div id="l-empresas" class="ax-emps"></div>
+      <details class="ax-mas" id="d-agregar"><summary>¿Tienes otra empresa? Agrégala aquí</summary>
+        <p class="ax-sub">La sumamos como un cliente más de Contadoor y te contactamos para conversar el plan de esa empresa. Sus accesos los entregas aquí mismo.</p>
+        <div class="grid c2">
+          <div class="campo"><label for="ne-rut">RUT de la otra empresa</label><input type="text" id="ne-rut" maxlength="14" autocomplete="off" placeholder="76.123.456-7"></div>
+          <div class="campo"><label for="ne-razon">Razón social</label><input type="text" id="ne-razon" maxlength="150" autocomplete="off" placeholder="Mi Otra Empresa SpA"></div>
+        </div>
+        <button type="button" class="btn btn-sec" id="btn-agregar-emp">Agregar empresa</button>
+        <p class="err" id="e-agregar" role="alert"></p>
+      </details>
+    </div>
+
     <!-- ONB-3: cliente nuevo (desde Onboarding) — primero los datos de la empresa -->
     <div class="card ax-card" id="c-empresa" hidden>
       <h3><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg>Datos de la empresa</h3>

@@ -48,3 +48,12 @@
 input[readonly]{opacity:.75;cursor:not-allowed}
 @media (hover:hover) and (pointer:fine){.ax-sn button:hover{color:var(--tinta)}}
 @media (prefers-reduced-motion:reduce){.ax-progreso{transition:none}}
+/* ONB-5 · Tus empresas */
+.ax-emps{display:grid;gap:10px;margin-bottom:6px}
+.ax-emp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--borde);border-radius:var(--r-s);padding:12px 16px;background:rgba(18,8,15,.55)}
+.ax-emp.actual{border-color:var(--borde-2)}
+.ax-emp-t{display:grid;gap:2px;flex:1;min-width:180px}
+.ax-emp-t span{font-size:13px;color:var(--tenue)}
+.ax-emp-aqui{font:700 12px var(--texto);color:var(--acento)}
+.ax-emp .btn{min-height:40px;padding:0 18px}
+#d-agregar[hidden]{display:none}
