@@ -4,6 +4,8 @@
    · Entrar = código de 6 dígitos al correo de la ficha. Sesión solo en memoria (nada en localStorage/cookies).
    · Cada clave se SELLA aquí con la llave PÚBLICA de recepción (sobre.js, contexto «ONB»): la API y la base no pueden abrirla.
    · ONB-3 (08-12): si el enlace viene de Onboarding (cliente sin ficha), primero pide RUT y razón social; las claves se habilitan con el RUT.
+   · ONB-5 (09-12): «Tus empresas» — la misma persona agrega otras empresas (cada una queda como cliente aparte) y pasa de una a otra
+     sin pedir otro código. Una sesión por empresa, solo en memoria.
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -11,7 +13,7 @@
   var CFG = window.RENTA_CONFIG || {};
   var $ = function (s) { return document.querySelector(s); };
   var token = (location.hash.match(/(?:^#|&)t=([A-Za-z0-9_-]{43})(?:&|$)/) || [])[1] || null;
-  var sesion = null, PRE = null, DATOS = {};
+  var sesion = null, PRE = null, DATOS = {}, SES = {}, EMPS = [], SESRUT = {};
   var NOMBRES = { sii_empresa: 'Clave SII de la empresa', sii_socio: 'Clave SII', previred: 'Previred', licencias: 'Portal de Licencias Médicas', caja: 'Caja de compensación' };
   var ESTADOS = { en_ficha: ['ok', 'Ya la tenemos'], entregada: ['ok', 'Recibida'], por_telefono: ['tel', 'Por teléfono'], no_aplica: ['na', 'No aplica'],
     pendiente: ['pend', 'Pendiente'], caducada: ['pend', 'Pendiente'] };
@@ -19,7 +21,9 @@
   var MSG = { DEMASIADOS_INTENTOS: 'Demasiados intentos. Espera unos minutos y vuelve a probar.', CODIGO_INVALIDO: 'El código no es correcto o venció. Pide uno nuevo.',
     SESION_INVALIDA: 'Tu sesión venció. Vuelve a entrar con un código nuevo.', TITULAR_NO_COINCIDE: 'Ese RUT no corresponde a esta empresa o a sus socios.',
     CLAVE_NO_GUARDADA: 'No pudimos guardar esa clave. Recarga la página e inténtalo de nuevo.', RED: 'Sin conexión. Revisa tu internet e intenta de nuevo.',
-    DATOS_INVALIDOS: 'Revisa los datos marcados.', NO_DISPONIBLE: 'Estamos con mantención. Intenta en unos minutos.' };
+    DATOS_INVALIDOS: 'Revisa los datos marcados.', NO_DISPONIBLE: 'Estamos con mantención. Intenta en unos minutos.',
+    EMPRESA_REPETIDA: 'Esa empresa ya está en tu lista.', EMPRESA_REGISTRADA: 'Esa empresa ya está registrada en Contadoor. Escríbenos en tu grupo de WhatsApp y la vemos.',
+    EMPRESAS_MAX: 'Aquí puedes tener hasta 6 empresas. Para más, escríbenos en tu grupo de WhatsApp.', EMPRESA_NO_DISPONIBLE: 'Esa empresa ya no está disponible en este enlace.' };
 
   function txt(e) { return MSG[e] || 'Algo falló. Intenta de nuevo o escríbenos en tu grupo de WhatsApp.'; }
   function el(tag, cls, t) { var x = document.createElement(tag); if (cls) x.className = cls; if (t != null) x.textContent = t; return x; }
@@ -65,8 +69,9 @@
     });
   }
   function salir(vencida) {
-    if (sesion && !vencida) api('cerrar_sesion', { sesion: sesion });
-    sesion = null; PRE = null; $('#caja-cod').hidden = true; $('#btn-pedir').hidden = false; ver('#v-entrar');
+    if (!vencida) { var todas = Object.keys(SES).map(function (k) { return SES[k]; }); if (sesion && todas.indexOf(sesion) < 0) todas.push(sesion);
+      todas.forEach(function (s) { api('cerrar_sesion', { sesion: s }); }); }
+    sesion = null; PRE = null; SES = {}; EMPS = []; SESRUT = {}; $('#caja-cod').hidden = true; $('#btn-pedir').hidden = false; ver('#v-entrar');
     if (vencida) err('#e-entrar', MSG.SESION_INVALIDA);
   }
 
@@ -85,7 +90,55 @@
         $('#d-correo').value = DATOS.correo_notificaciones || ''; $('#d-cnombre').value = DATOS.contacto_nombre || ''; $('#d-ctel').value = DATOS.contacto_telefono || '';
         $('#d-anom').value = DATOS.contador_nombre || ''; $('#d-acor').value = DATOS.contador_correo || ''; $('#d-atel').value = DATOS.contador_telefono || '';
       }
-      pintar(); ver('#v-form');
+      pintar(); ver('#v-form'); empresas();
+    });
+  }
+  /* ONB-5 · Tus empresas */
+  function empresas() {
+    return api('empresas', { sesion: sesion }).then(function (d) {
+      if (!d.ok) return;
+      EMPS = d.empresas || [];
+      EMPS.forEach(function (x) { if (x.id == null) return; if (x.actual) SES[x.id] = sesion; else if (!SES[x.id] && x.rut && SESRUT[x.rut]) SES[x.id] = SESRUT[x.rut]; });
+      var c = $('#l-empresas'); c.textContent = '';
+      EMPS.forEach(function (x) {
+        var f = el('div', 'ax-emp' + (x.actual ? ' actual' : '')), t = el('div', 'ax-emp-t');
+        t.appendChild(el('b', '', x.razon_social || 'Empresa sin nombre')); t.appendChild(el('span', '', x.rut ? rutF(x.rut) : 'Falta el RUT'));
+        f.appendChild(t);
+        f.appendChild(el('span', 'ax-est ' + (x.completo ? 'ok' : 'pend'), x.completo ? 'Completa' : (x.faltan === 1 ? 'Falta 1 dato' : 'Faltan ' + x.faltan + ' datos')));
+        if (x.actual) f.appendChild(el('span', 'ax-emp-aqui', 'Estás aquí'));
+        else { var b = el('button', 'btn btn-sec', 'Ver'); b.type = 'button'; b.addEventListener('click', function () { cambiarEmpresa(x, b); }); f.appendChild(b); }
+        c.appendChild(f);
+      });
+      $('#d-agregar').hidden = EMPS.length >= (d.max || 6);
+    });
+  }
+  function limpiarForm() {
+    ['#e-rut', '#e-razon', '#d-correo'].forEach(function (s) { delete $(s).dataset.tocado; });
+    ['#ns-rut', '#ns-nombre'].forEach(function (s) { $(s).value = ''; });
+    err('#e-form'); err('#e-empresa');
+  }
+  function irA(s) { if (PRE && PRE.empresa && PRE.empresa.rut) SESRUT[PRE.empresa.rut] = sesion; sesion = s; limpiarForm(); return cargar(); }
+  function cambiarEmpresa(x, b) {
+    err('#e-agregar');
+    if (SES[x.id]) return irA(SES[x.id]);
+    ocupado(b, true);
+    api('empresa_abrir', { sesion: sesion, id: x.id }).then(function (d) {
+      ocupado(b, false);
+      if (!d.ok) { err('#e-agregar', txt(d.error)); return empresas(); }
+      SES[x.id] = d.sesion; irA(d.sesion);
+    });
+  }
+  function agregarEmpresa() {
+    var r = rutNormal($('#ne-rut').value), n = $('#ne-razon').value.trim(), b = $('#btn-agregar-emp');
+    if (!r) return err('#e-agregar', 'Revisa el RUT de la otra empresa.');
+    if (n.length < 2) return err('#e-agregar', 'Escribe la razón social.');
+    if (EMPS.some(function (x) { return x.rut === r; })) return err('#e-agregar', MSG.EMPRESA_REPETIDA);
+    err('#e-agregar'); ocupado(b, true);
+    api('empresa_agregar', { sesion: sesion, rut: r, razon_social: n }).then(function (d) {
+      ocupado(b, false);
+      if (!d.ok) return err('#e-agregar', d.campo === 'empresa_rut' ? 'Revisa el RUT de la otra empresa.' : d.campo === 'empresa_razon_social' ? 'Revisa la razón social.' : txt(d.error));
+      $('#ne-rut').value = ''; $('#ne-razon').value = ''; $('#d-agregar').open = false;
+      irA(d.sesion);
     });
   }
   /* ONB-3 · cliente nuevo desde Onboarding: RUT y razón social de la empresa. Sin RUT no se pueden sellar claves (el sobre lo lleva). */
@@ -219,6 +272,7 @@
     $('#btn-salir').addEventListener('click', function () { salir(false); });
     $('#btn-guardar').addEventListener('click', function () { guardar(false); });
     $('#btn-empresa').addEventListener('click', guardarEmpresa);
+    $('#btn-agregar-emp').addEventListener('click', agregarEmpresa);
     ['#e-rut', '#e-razon'].forEach(function (s) { $(s).addEventListener('input', function () { this.dataset.tocado = '1'; }); });
     $('#d-correo').addEventListener('input', function () { this.dataset.tocado = '1'; });
     document.querySelectorAll('.ax-sn button').forEach(function (b) {
