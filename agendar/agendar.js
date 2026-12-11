@@ -25,6 +25,18 @@
   function fmt(o) { return function (iso) { return new Intl.DateTimeFormat('es-CL', Object.assign({ timeZone: TZ }, o)).format(new Date(iso)); }; }
   var diaKey = fmt({ year: 'numeric', month: '2-digit', day: '2-digit' }), hora = fmt({ hour: '2-digit', minute: '2-digit', hour12: false }),
     sem = fmt({ weekday: 'short' }), num = fmt({ day: 'numeric' }), mes = fmt({ month: 'short' }), largo = fmt({ weekday: 'long', day: 'numeric', month: 'long' });
+  /* Foto de la analista: misma fuente y misma regla que Gestoor (assets/equipo.js): assets/equipo/<slug>.jpg; si no hay, iniciales. */
+  var FOTOS = 'https://gestoor.contadoor.cl/assets/equipo/';
+  function slug(n) { return String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function iniciales(n) { var p = String(n || '').trim().split(/\s+/).filter(Boolean); return p.length ? (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase() : '?'; }
+  function avatar(nombre) {
+    var a = el('span', 'ag-av', iniciales(nombre)); a.setAttribute('aria-hidden', 'true');
+    var s = slug(nombre); if (!s) return a;
+    var img = new Image(); img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+    img.addEventListener('load', function () { a.textContent = ''; a.appendChild(img); a.classList.add('foto'); });
+    img.src = FOTOS + s + '.jpg';
+    return a;
+  }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function cuando(h) { return cap(largo(h.inicio)) + ' a las ' + hora(h.inicio) + ' h'; }
   function api(accion, extra) {
@@ -45,7 +57,7 @@
     (D.temas || []).forEach(function (t) {
       var x = TEMAS[t.tema]; if (!x) return;
       var b = el('button', 'ag-tema'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(S.tema === t.tema)); b.dataset.tema = t.tema;
-      b.appendChild(ic(x[2])); var w = el('div'); w.appendChild(el('b', null, x[0]));
+      b.appendChild(t.disponible && t.con && t.con.nombre ? avatar(t.con.nombre) : ic(x[2])); var w = el('div'); w.appendChild(el('b', null, x[0]));
       w.appendChild(el('span', null, t.disponible ? (t.con && t.con.nombre ? 'Con ' + t.con.nombre + ' · ' : '') + x[1] : 'No disponible para tu empresa por ahora'));
       b.appendChild(w); if (!t.disponible) b.disabled = true; box.appendChild(b);
     });
@@ -104,6 +116,8 @@
     api('solicitar', { tema: S.tema, inicio: S.sel.inicio, motivo: m, pagada: pag }).then(function (d) {
       btn.classList.remove('cargando'); btn.disabled = false;
       if (!d.ok) { mal(txt(d.codigo)); if (d.codigo === 'ASE_HORA_NO_DISPONIBLE') elegirTema(S.tema); return; }
+      var tc = (D.temas || []).filter(function (x) { return x.tema === S.tema; })[0], quien = tc && tc.con && tc.con.nombre;
+      var cab = $('#t-con'); cab.textContent = ''; if (quien) { cab.appendChild(avatar(quien)); cab.appendChild(el('b', null, quien)); }
       $('#t-listo').textContent = (TEMAS[S.tema] || [''])[0] + ' · ' + cuando(S.sel) + (pag ? ' · asesoría adicional $35.000' : '');
       $('#motivo').value = ''; ver('#v-listo'); window.scrollTo(0, 0);
     });
