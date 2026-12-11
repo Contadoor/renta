@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://ulxoxqbuxiuylaolaqxj.supabase.co/functions/v1/ase-agendar-publica; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Agenda tu reunión · Contadoor</title>
+<meta name="theme-color" content="#17091A">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/app.css">
+<link rel="stylesheet" href="agendar.css">
+<script src="agendar.js" defer></script>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5h3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.9-3.3 3.3-5 6.5-5s5.6 1.7 6.5 5"/><path d="M15.5 5.2a3.5 3.5 0 010 6.6M18 15.4c1.8.7 3 2.2 3.5 4.6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19L12 3.5z"/><path d="M12 10v4.5M12 17.3h.01"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></symbol>
+  </defs>
+</svg>
+<header class="top"><div class="wrap"><img src="../assets/img/logo-contadoor.png" alt="Contadoor" width="160" height="40"><span class="chip-at">Asesorías Al Día</span></div></header>
+
+<main class="wrap ag">
+  <section id="v-cargando" class="ag-sec"><div class="card ag-card"><p class="ag-carga">Cargando…</p></div></section>
+
+  <section id="v-agendar" class="ag-sec" hidden>
+    <span class="eyebrow">Asesorías Al Día</span>
+    <h1>Agenda tu <span class="kw">reunión</span></h1>
+    <p class="lead">Reunión por videollamada de <b id="t-dur">40</b> minutos con tu equipo Contadoor para <b id="t-empresa"></b>. Elige el tema y el horario; te confirmamos por correo con el enlace de Meet.</p>
+    <div id="c-proximas" class="card ag-card" hidden><h3><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Ya tienes agendado</h3><ul id="l-proximas" class="ag-lista"></ul></div>
+    <div class="card ag-card">
+      <h3><span class="ag-n">1</span>¿De qué quieres conversar?</h3>
+      <div id="l-temas" class="ag-temas" role="radiogroup" aria-label="Tema"></div>
+      <p id="t-cupo" class="ag-cupo"></p>
+    </div>
+    <div class="card ag-card" id="c-hora" hidden>
+      <h3><span class="ag-n">2</span>Elige día y hora</h3>
+      <div id="l-dias" class="ag-dias" role="tablist" aria-label="Día"></div>
+      <div id="l-horas" class="ag-horas" role="radiogroup" aria-label="Hora"></div>
+      <p class="ayuda-s">Horario de Chile continental.</p>
+    </div>
+    <div class="card ag-card" id="c-motivo" hidden>
+      <h3><span class="ag-n">3</span>Cuéntanos brevemente</h3>
+      <div class="campo"><label for="motivo">¿Qué te gustaría revisar?</label>
+        <textarea id="motivo" maxlength="1000" rows="4" placeholder="Por ejemplo: revisar el IVA del mes, dudas sobre contratos, planificar la renta…"></textarea>
+        <span class="ayuda">Nunca escribas claves ni contraseñas aquí.</span></div>
+      <label id="c-pago" class="ag-pago" hidden><input type="checkbox" id="acepto"> <span>Ya usaste la reunión incluida en tu plan para este período. Acepto que esta sea una <b>asesoría adicional de $35.000</b> (60 minutos).</span></label>
+      <p class="err" id="e-agendar" role="alert"></p>
+      <div class="ag-res" id="t-resumen"></div>
+      <button type="button" class="btn btn-prim" id="btn-agendar">Solicitar reunión <svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
+    </div>
+  </section>
+
+  <section id="v-listo" class="ag-sec" hidden>
+    <span class="eyebrow">Solicitud enviada</span>
+    <h1>¡Listo! <span class="kw">Recibimos</span> tu solicitud</h1>
+    <div class="card ag-card ag-ok">
+      <svg class="ic ag-ok-ic" aria-hidden="true"><use href="#i-check"/></svg>
+      <p id="t-listo"></p>
+      <p class="ayuda-s">Tu reunión queda <b>por confirmar</b>. Cuando la confirmemos te llegará un correo con el enlace de Meet. Si necesitas cambiarla, escríbenos en tu grupo de WhatsApp.</p>
+      <button type="button" class="btn btn-sec" id="btn-otra"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Volver</button>
+    </div>
+  </section>
+
+  <section id="v-error" class="ag-sec" hidden>
+    <div class="card ag-card"><h3><svg class="ic ag-mal" aria-hidden="true"><use href="#i-alert"/></svg><span id="t-error-tit">Este enlace no está disponible</span></h3>
+      <p class="ag-txt" id="t-error">El enlace venció o no es válido. Pídele uno nuevo a tu encargada en tu grupo de WhatsApp.</p></div>
+  </section>
+</main>
+</body>
+</html>

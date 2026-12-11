@@ -1,0 +1,41 @@
+/* Contadoor · «Agenda tu reunión» (ASE-ENLACE, 11-12-2026). Reusa tokens y componentes de ../assets/css/app.css. Sin estilos en línea (CSP). */
+.ag{padding:48px 20px 80px;max-width:760px}
+.ag-sec[hidden],[hidden]{display:none!important}
+.ag-sec h1{font-size:clamp(28px,4.4vw,40px);font-weight:900;margin:12px 0 12px}
+.ag-sec .lead{margin-bottom:24px}
+.ag-card{margin-bottom:16px}
+.ag-card h3{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:17px;font-weight:800}
+.ag-card h3 > .ic{color:var(--acento)}
+.ag-n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;font:800 13px var(--titulo);flex:none}
+.ag-carga{color:var(--tinta2)}
+.ag-txt{color:var(--tinta2)}
+.ag-mal{color:var(--ambar)}
+.ag-lista{list-style:none;display:grid;gap:8px;color:var(--tinta2)}
+.ag-temas{display:grid;gap:10px}
+.ag-tema{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:1px solid var(--borde);border-radius:var(--r-s);padding:14px 16px;background:rgba(18,8,15,.55);color:var(--tinta);cursor:pointer;font:inherit;transition:border-color .15s ease,background-color .15s ease}
+.ag-tema .ic{color:var(--acento);flex:none}
+.ag-tema b{display:block;font:800 15px var(--titulo)}
+.ag-tema span{font-size:13px;color:var(--tenue)}
+.ag-tema[aria-checked=true]{border-color:var(--acento);background:rgba(199,123,201,.1)}
+.ag-tema[disabled]{opacity:.45;cursor:not-allowed}
+.ag-cupo{font-size:14px;color:var(--tinta2);margin-top:12px}
+.ag-dias{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scroll-snap-type:x proximity}
+.ag-dia{flex:none;scroll-snap-align:start;border:1px solid var(--borde);border-radius:14px;padding:10px 14px;background:transparent;color:var(--tinta2);font:600 13px var(--texto);cursor:pointer;text-align:center;min-width:74px;transition:border-color .15s ease,background-color .15s ease}
+.ag-dia b{display:block;font:800 18px var(--titulo);color:var(--tinta)}
+.ag-dia[aria-selected=true]{border-color:var(--acento);background:rgba(199,123,201,.12);color:var(--tinta)}
+.ag-horas{margin-bottom:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ag-hora{border:1px solid var(--borde);border-radius:999px;padding:10px 0;background:transparent;color:var(--tinta);font:700 15px var(--texto);cursor:pointer;min-height:44px;transition:border-color .15s ease,background-color .15s ease}
+.ag-hora.pagada{border-style:dashed}
+.ag-hora[aria-checked=true]{background:var(--grad);border-color:transparent;color:#fff}
+.ag-pago{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tinta2);margin:14px 0 4px}
+.ag-pago input{margin-top:3px;accent-color:#924893;width:18px;height:18px;flex:none}
+.ag-res{margin:14px 0;color:var(--tinta2);font-size:14px}
+.ag-res b{color:var(--tinta)}
+.ag-ok{text-align:center}
+.ag-ok .ic.ag-ok-ic{width:44px;height:44px;color:var(--verde);margin-bottom:8px}
+.ag-ok p{margin-bottom:10px}
+.ag-ok .btn{margin-top:12px;min-height:46px}
+textarea{width:100%;resize:vertical}
+.btn.cargando{opacity:.6;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.ag-tema:not([disabled]):hover,.ag-dia:hover,.ag-hora:hover{border-color:var(--borde-2)}}
+@media (prefers-reduced-motion:reduce){.ag-tema,.ag-dia,.ag-hora{transition:none}}
