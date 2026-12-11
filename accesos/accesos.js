@@ -13,7 +13,7 @@
   var CFG = window.RENTA_CONFIG || {};
   var $ = function (s) { return document.querySelector(s); };
   var token = (location.hash.match(/(?:^#|&)t=([A-Za-z0-9_-]{43})(?:&|$)/) || [])[1] || null;
-  var sesion = null, PRE = null, DATOS = {}, SES = {}, EMPS = [], SESRUT = {};
+  var sesion = null, LLAVE = null, PRE = null, DATOS = {}, SES = {}, EMPS = [], SESRUT = {};
   var NOMBRES = { sii_empresa: 'Clave SII de la empresa', sii_socio: 'Clave SII', previred: 'Previred', licencias: 'Portal de Licencias Médicas', caja: 'Caja de compensación' };
   var ESTADOS = { en_ficha: ['ok', 'Ya la tenemos'], entregada: ['ok', 'Recibida'], por_telefono: ['tel', 'Por teléfono'], no_aplica: ['na', 'No aplica'],
     pendiente: ['pend', 'Pendiente'], caducada: ['pend', 'Pendiente'] };
@@ -79,8 +79,10 @@
   function cargar() {
     return api('precarga', { sesion: sesion }).then(function (d) {
       if (!d.ok) return;
-      var L = CFG.RECEPCION_LLAVE;
-      if (!L || !window.RentaSobre || !window.crypto || !window.crypto.subtle || d.kid !== L.kid) {
+      // ONB-AUTO: se sella con la llave que anuncia el servidor (la del servidor → pasan solas a la ficha; la del Mac → como antes).
+      var L = [CFG.RECEPCION_LLAVE_ONB, CFG.RECEPCION_LLAVE].filter(function (x) { return x && x.kid === d.kid; })[0] || null;
+      LLAVE = L;
+      if (!L || !window.RentaSobre || !window.crypto || !window.crypto.subtle) {
         ver('#v-error'); $('#t-error').textContent = 'Esta página está desactualizada o tu navegador no permite cifrar. Recarga la página; si sigue, escríbenos en tu grupo de WhatsApp.'; return;
       }
       PRE = d; DATOS = (d.resumen && d.resumen.datos) || {};
@@ -225,7 +227,7 @@
       if (usr && !u) { e.textContent = 'Escribe el usuario.'; e.classList.add('on'); return; }
       if (cajaSel && !det) { e.textContent = 'Elige la caja de compensación.'; e.classList.add('on'); return; }
       e.classList.remove('on'); ocupado(bG, true);
-      window.RentaSobre.sellar(k, CFG.RECEPCION_LLAVE, { contexto: 'onb', rut_empresa: PRE.empresa.rut, acceso: x.acceso, titular_rut: x.titular_rut })
+      window.RentaSobre.sellar(k, LLAVE, { contexto: 'onb', rut_empresa: PRE.empresa.rut, acceso: x.acceso, titular_rut: x.titular_rut })
         .then(function (s) {
           clave.value = ''; k = null;
           return api('clave', { sesion: sesion, acceso: x.acceso, titular_rut: x.titular_rut, usuario: u || null, detalle: det || null, sobre: s });

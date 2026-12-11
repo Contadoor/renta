@@ -27,6 +27,10 @@ window.RENTA_CONFIG = Object.freeze({
      ({ kid: '…16 hex…', spki_b64: '…' }); debe ser la MISMA registrada en la base. null = el formulario NO envía claves (fail-closed). */
   RECEPCION_LLAVE: { kid: 'b72597095b0879b0', spki_b64: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvn5JtYtEcvkhY/LDrOrAzU90582ZtHr/8+Jubmk/0eGgswHZxPvSOvZuVHQDl5pLYZDXiGIpN8i/FRomW2Kfdg==' },
 
+  /* ONB-AUTO (11-12-2026) · LLAVE PÚBLICA del SERVIDOR solo para el enlace «Tus accesos» (no es secreta). Con ella las claves pasan solas a la ficha:
+     la privada vive como secreto de la Edge. La página usa la que el servidor anuncie en la precarga (esta o la del Mac); si no calza ninguna, no envía. */
+  RECEPCION_LLAVE_ONB: { kid: '67784e17cf79b6cb', spki_b64: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4+vOwAdMYYOqWHSQXiry6M3PfevMtX2Qpd242wvnNwlFoN6JoXXLAey5S8RtJMIh9ZvhXIpmBMgBzqfvEYLilw==' },
+
   /* Autoguardado del borrador en el servidor (segundos). Nunca se guarda nada en el navegador. */
   AUTOGUARDADO_SEG: 60,
 
