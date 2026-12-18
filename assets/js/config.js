@@ -29,7 +29,7 @@ window.RENTA_CONFIG = Object.freeze({
 
   /* ONB-AUTO (11-12-2026) · LLAVE PÚBLICA del SERVIDOR solo para el enlace «Tus accesos» (no es secreta). Con ella las claves pasan solas a la ficha:
      la privada vive como secreto de la Edge. La página usa la que el servidor anuncie en la precarga (esta o la del Mac); si no calza ninguna, no envía. */
-  RECEPCION_LLAVE_ONB: { kid: '67784e17cf79b6cb', spki_b64: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4+vOwAdMYYOqWHSQXiry6M3PfevMtX2Qpd242wvnNwlFoN6JoXXLAey5S8RtJMIh9ZvhXIpmBMgBzqfvEYLilw==' },
+  RECEPCION_LLAVE_ONB: { kid: '928ed3efe1ad049b', spki_b64: 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElXKDvXZkfiy2hTwSUyodmimL2UgZFh1/jt8jo7BDgRF0vfwbzbJiU0AGptcTld9SOjZOZDMh73EM7G2fVNe/AA==' },   // 18-12: la registrada el 14-12 (onb_accesos_llaves activa = secreto ONB_ACCESOS_LLAVE)
 
   /* Autoguardado del borrador en el servidor (segundos). Nunca se guarda nada en el navegador. */
   AUTOGUARDADO_SEG: 60,
