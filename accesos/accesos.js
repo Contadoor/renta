@@ -181,7 +181,20 @@
     lista('#l-sii', sii); lista('#l-rem', conTrab ? rem : []); $('#q-caja').hidden = !conTrab; lista('#l-caja', conTrab && conCaja ? caja : []);
     var p = $('#progreso'); p.textContent = '';
     if (r.completo) { p.className = 'ax-progreso card listo'; p.appendChild(ic('i-check')); p.appendChild(el('span', '', '¡Listo! Ya tenemos todo lo necesario. Si algo cambia, puedes volver a este enlace mientras esté vigente.')); }
-    else { p.className = 'ax-progreso card'; p.appendChild(ic('i-list')); p.appendChild(el('span', '', 'Te ' + (r.faltan === 1 ? 'falta 1 dato' : 'faltan ' + r.faltan + ' datos') + '. Puedes completarlo por partes: lo que guardas queda guardado.')); }
+    else {
+      // 18-12 (Luciano: «hay que indicarle cuáles son los datos que faltan»): se nombran los pendientes obligatorios.
+      var fal = items.filter(function (x) { return x.estado === 'pendiente' || x.estado === 'caducada'; }).map(function (x) {
+        return x.acceso === 'sii_socio' ? 'Clave SII de ' + (x.titular_nombre || 'un socio') : NOMBRES[x.acceso] || x.acceso;
+      });
+      if (r.empresa_completa === false) fal.unshift('RUT y razón social de la empresa');
+      if (!DATOS.correo_notificaciones) fal.push('Correo para notificaciones');
+      p.className = 'ax-progreso card'; p.appendChild(ic('i-list'));
+      var sp = el('span', '', 'Te ' + (r.faltan === 1 ? 'falta 1 dato' : 'faltan ' + r.faltan + ' datos') + (fal.length ? ': ' : '.'));
+      if (fal.length) sp.appendChild(el('b', '', fal.join(' · ') + '.'));
+      var conT = items.some(function (x) { return (x.acceso === 'previred' || x.acceso === 'licencias') && (x.estado === 'pendiente' || x.estado === 'caducada'); });
+      sp.appendChild(document.createTextNode(' Puedes completarlo por partes: lo que guardas queda guardado.' + (conT && DATOS.tiene_trabajadores == null ? ' Si la empresa no tiene trabajadores, responde «No» en esa pregunta y no te pediremos Previred ni Licencias.' : '') + ' Si prefieres darnos una clave por teléfono, usa «Prefiero por teléfono».'));
+      p.appendChild(sp);
+    }
   }
   function lista(sel, items) {
     var c = $(sel); c.textContent = '';
